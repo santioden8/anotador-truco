@@ -20,6 +20,7 @@
       --accent-hover: #d97706;
       --danger: #ef4444;
       --success: #10b981;
+      --info: #38bdf8;
       --wood: #eab308;
       --wood-dark: #b45309;
       --match-head: #dc2626;
@@ -47,26 +48,27 @@
     header {
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
+      gap: 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1rem;
       letter-spacing: 0.5px;
       color: var(--accent);
     }
 
     .controls-top {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
@@ -74,7 +76,7 @@
       display: flex;
       background-color: var(--bg-dark);
       border-radius: 8px;
-      padding: 3px;
+      padding: 2px;
       border: 1px solid var(--border);
     }
 
@@ -82,9 +84,9 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 6px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
@@ -95,18 +97,29 @@
       color: #0f172a;
     }
 
+    .help-btn {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--info);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .reset-btn {
       background-color: rgba(239, 68, 68, 0.15);
       color: var(--danger);
       border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .reset-btn:active {
+    .help-btn:active, .reset-btn:active {
       transform: scale(0.95);
     }
 
@@ -276,11 +289,11 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.75);
+      background-color: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 50;
     }
 
@@ -292,7 +305,7 @@
       background-color: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       width: 100%;
       max-width: 340px;
       text-align: center;
@@ -300,7 +313,7 @@
     }
 
     .modal-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       margin-bottom: 8px;
     }
@@ -364,6 +377,185 @@
       color: white;
     }
 
+    /* Help Modal Specifics */
+    .help-card {
+      max-width: 440px;
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 16px;
+    }
+
+    .help-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .help-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .close-x {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .help-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background-color: var(--bg-dark);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .help-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      user-select: text;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .rule-box {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .rule-box h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .rule-box p {
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .rule-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .badge-win {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .badge-lose {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .rule-table th {
+      text-align: left;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rule-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      color: #f1f5f9;
+    }
+
+    .rule-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .card-rank-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-rank-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-panel);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+    }
+
+    .rank-num {
+      background-color: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+    }
+
     @media (max-height: 680px) {
       .match-box {
         width: 52px;
@@ -389,6 +581,7 @@
         <button class="mode-btn" id="btn-mode-15" onclick="setMaxPoints(15)">A 15</button>
         <button class="mode-btn active" id="btn-mode-30" onclick="setMaxPoints(30)">A 30</button>
       </div>
+      <button class="help-btn" onclick="openHelpModal()">? Reglas</button>
       <button class="reset-btn" onclick="openResetModal()">Reiniciar</button>
     </div>
   </header>
@@ -424,6 +617,179 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal Reglas y Ayuda -->
+  <div class="modal-backdrop" id="modal-help">
+    <div class="modal-card help-card">
+      <div class="help-header">
+        <h2>📖 Guía Rápida de Truco</h2>
+        <button class="close-x" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="help-tabs">
+        <button class="tab-btn active" onclick="switchHelpTab('casos', this)">Casos</button>
+        <button class="tab-btn" onclick="switchHelpTab('envido', this)">Envido</button>
+        <button class="tab-btn" onclick="switchHelpTab('truco', this)">Truco</button>
+        <button class="tab-btn" onclick="switchHelpTab('cartas', this)">Cartas</button>
+      </div>
+
+      <div class="help-body">
+        <!-- PESTAÑA 1: CASOS REALES DE MESA -->
+        <div class="tab-panel active" id="tab-casos">
+          <div class="rule-box">
+            <h3>1. Cantás "Envido" y te recantan "Envido"</h3>
+            <p>El pozo en juego sube a <strong>4 puntos</strong> (2 del primero + 2 del segundo).</p>
+            <p><span class="badge-win">Si decís QUIERO y ganás:</span> Sumás <strong>4 puntos</strong>. El rival no resta puntos, simplemente no suma nada.</p>
+            <p><span class="badge-lose">Si decís QUIERO y perdés:</span> El rival suma los <strong>4 puntos</strong> y vos quedás en 0 de esa mano.</p>
+            <p><span class="badge-lose">Si decís NO QUIERO:</span> El rival suma <strong>2 puntos</strong> (los del primer Envido que vos habías cantado y él aceptó tácitamente al subir la apuesta).</p>
+          </div>
+
+          <div class="rule-box">
+            <h3>2. Cantás "Envido" y te suben a "Real Envido"</h3>
+            <p>El pozo total pasa a valer <strong>5 puntos</strong> (2 del Envido + 3 del Real Envido).</p>
+            <p><span class="badge-win">Si decís QUIERO:</span> El que tenga más tantos se lleva <strong>5 puntos</strong>.</p>
+            <p><span class="badge-lose">Si decís NO QUIERO:</span> El rival se lleva <strong>2 puntos</strong> (el valor del Envido inicial).</p>
+          </div>
+
+          <div class="rule-box">
+            <h3>3. Empate en los puntos del Envido (Parda)</h3>
+            <p>Si ambos tienen exactamente el mismo puntaje (por ejemplo, los dos tienen 29), <strong>gana el jugador que es MANO</strong> (el que empezó jugando esa ronda), sin importar quién cantó primero.</p>
+          </div>
+
+          <div class="rule-box">
+            <h3>4. Te cantan Truco y todavía no jugaste el Envido</h3>
+            <p>Si es la <strong>primera ronda</strong> y el rival te canta <em>"Truco"</em> antes de que se haya jugado el tanto, podés frenar el Truco diciendo <strong>"Envido está primero"</strong>. Se resuelve el Envido y después seguís respondiendo al Truco.</p>
+          </div>
+
+          <div class="rule-box">
+            <h3>5. Irse al mazo</h3>
+            <p>Si te vas al mazo en primera ronda sin que nadie haya cantado nada, el rival gana <strong>2 puntos</strong> (1 por la mano + 1 por no haber jugado el envido). Si ya habían aceptado un Truco, gana los puntos del Truco aceptado.</p>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: TABLA DE ENVIDO -->
+        <div class="tab-panel" id="tab-envido">
+          <div class="rule-box">
+            <h3>¿Cómo se suman los tantos?</h3>
+            <p>• <strong>2 cartas del mismo palo:</strong> Sumás sus valores + <strong>20 puntos</strong> (las figuras 10, 11 y 12 valen 0). Máximo posible: <strong>33</strong> (7 + 6 + 20).</p>
+            <p>• <strong>3 cartas de distinto palo:</strong> Vale tu carta más alta (del 1 al 7; figuras valen 0).</p>
+          </div>
+
+          <div class="rule-box">
+            <h3>Tabla de Puntos (Quiero vs No Quiero)</h3>
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Canto</th>
+                  <th>Quiero</th>
+                  <th>No Quiero</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Envido</td>
+                  <td><strong>2 pts</strong></td>
+                  <td>1 pt</td>
+                </tr>
+                <tr>
+                  <td>Real Envido</td>
+                  <td><strong>3 pts</strong></td>
+                  <td>1 pt</td>
+                </tr>
+                <tr>
+                  <td>Envido + Envido</td>
+                  <td><strong>4 pts</strong></td>
+                  <td>2 pts</td>
+                </tr>
+                <tr>
+                  <td>Envido + Real Envido</td>
+                  <td><strong>5 pts</strong></td>
+                  <td>2 pts</td>
+                </tr>
+                <tr>
+                  <td>Envido + Envido + Real</td>
+                  <td><strong>7 pts</strong></td>
+                  <td>4 pts</td>
+                </tr>
+                <tr>
+                  <td>Falta Envido</td>
+                  <td><strong>Lo que falta*</strong></td>
+                  <td>1 pt (o lo previo)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="margin-top:8px; font-size:0.8rem; color:var(--text-muted);">*Falta Envido: En <strong>Malas</strong> gana el partido entero. En <strong>Buenas</strong> gana los puntos que le faltan al que va ganando para llegar a 30.</p>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: TRUCO Y RETRUCOS -->
+        <div class="tab-panel" id="tab-truco">
+          <div class="rule-box">
+            <h3>Escala del Truco</h3>
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>Canto</th>
+                  <th>Si se juega</th>
+                  <th>Si dice No Quiero</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sin cantar nada</td>
+                  <td><strong>1 pt</strong></td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td>Truco</td>
+                  <td><strong>2 pts</strong></td>
+                  <td>1 pt</td>
+                </tr>
+                <tr>
+                  <td>Quiero Retruco</td>
+                  <td><strong>3 pts</strong></td>
+                  <td>2 pts</td>
+                </tr>
+                <tr>
+                  <td>Quiero Vale Cuatro</td>
+                  <td><strong>4 pts</strong></td>
+                  <td>3 pts</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rule-box">
+            <h3>Reglas clave de las rondas (3 manos)</h3>
+            <p>• Gana la mano el mejor de <strong>3 rondas</strong>.</p>
+            <p>• <strong>Parda primera:</strong> Si empatan la 1ª ronda, define la 2ª. Si vuelven a empatar la 2ª, define la 3ª.</p>
+            <p>• <strong>Parda segunda o tercera:</strong> Si uno ganó la 1ª y empatan la 2ª, gana el que ganó la 1ª. Si empatan las tres rondas, gana el que es <strong>mano</strong>.</p>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 4: JERARQUÍA DE CARTAS -->
+        <div class="tab-panel" id="tab-cartas">
+          <div class="rule-box">
+            <h3>Orden de mayor a menor (de arriba hacia abajo)</h3>
+            <ul class="card-rank-list">
+              <li><span>⚔️ <strong>1 de Espadas</strong> (Ancho de espada)</span><span class="rank-num">1°</span></li>
+              <li><span>🪵 <strong>1 de Bastos</strong> (Ancho de basto)</span><span class="rank-num">2°</span></li>
+              <li><span>⚔️ <strong>7 de Espadas</strong></span><span class="rank-num">3°</span></li>
+              <li><span>🪙 <strong>7 de Oros</strong></span><span class="rank-num">4°</span></li>
+              <li><span>🃏 <strong>Todos los 3</strong> (cualquier palo)</span><span class="rank-num">5°</span></li>
+              <li><span>🃏 <strong>Todos los 2</strong> (cualquier palo)</span><span class="rank-num">6°</span></li>
+              <li><span>🏆 <strong>1 de Oros y 1 de Copas</strong> (Anchos falsos)</span><span class="rank-num">7°</span></li>
+              <li><span>👑 <strong>Todos los 12</strong> (Reyes)</span><span class="rank-num">8°</span></li>
+              <li><span>🐎 <strong>Todos los 11</strong> (Caballos)</span><span class="rank-num">9°</span></li>
+              <li><span>🛡️ <strong>Todos los 10</strong> (Sotas)</span><span class="rank-num">10°</span></li>
+              <li><span>🏆 <strong>7 de Copas y 7 de Bastos</strong> (Sietes falsos)</span><span class="rank-num">11°</span></li>
+              <li><span>📉 <strong>Todos los 6, 5 y 4</strong> (en ese orden)</span><span class="rank-num">12°-14°</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Editar Nombre -->
   <div class="modal-backdrop" id="modal-name">
@@ -499,7 +865,7 @@
       } catch (e) {}
     }
 
-    function playSound(type) {
+    function unlockAudio() {
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -507,11 +873,18 @@
         if (audioCtx.state === 'suspended') {
           audioCtx.resume();
         }
+      } catch (e) {}
+    }
 
+    document.addEventListener('touchstart', unlockAudio, { once: true });
+    document.addEventListener('click', unlockAudio, { once: true });
+
+    function playSound(type) {
+      try {
+        unlockAudio();
         const now = audioCtx.currentTime;
 
         if (type === 'point') {
-          // Sonidito seco tipo fósforo apoyado en la mesa + campanita sutil
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
@@ -526,7 +899,6 @@
           osc.start(now);
           osc.stop(now + 0.09);
         } else if (type === 'minus') {
-          // Sonido grave suave al restar
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
@@ -541,14 +913,13 @@
           osc.start(now);
           osc.stop(now + 0.1);
         } else if (type === 'win') {
-          // Canción de victoria (fanfarria: Do - Mi - Sol - Do agudo - Sol - Do agudo largo)
           const melody = [
-            { freq: 523.25, time: 0.00, dur: 0.14 }, // Do5
-            { freq: 659.25, time: 0.14, dur: 0.14 }, // Mi5
-            { freq: 783.99, time: 0.28, dur: 0.14 }, // Sol5
-            { freq: 1046.50, time: 0.42, dur: 0.28 }, // Do6
-            { freq: 783.99, time: 0.72, dur: 0.16 }, // Sol5
-            { freq: 1046.50, time: 0.90, dur: 0.55 }  // Do6 final
+            { freq: 523.25, time: 0.00, dur: 0.14 },
+            { freq: 659.25, time: 0.14, dur: 0.14 },
+            { freq: 783.99, time: 0.28, dur: 0.14 },
+            { freq: 1046.50, time: 0.42, dur: 0.28 },
+            { freq: 783.99, time: 0.72, dur: 0.16 },
+            { freq: 1046.50, time: 0.90, dur: 0.55 }
           ];
 
           melody.forEach(note => {
@@ -657,7 +1028,6 @@
       render();
 
       if (state[team] === state.maxPoints) {
-        // Vibración y canción de victoria
         vibrate([120, 60, 120, 60, 300]);
         playSound('win');
         const winnerName = team === 'us' ? state.nameUs : state.nameThem;
@@ -665,11 +1035,9 @@
         document.getElementById('win-subtitle').textContent = `Llegaron a los ${state.maxPoints} puntos (${state.us} - ${state.them}).`;
         document.getElementById('modal-win').classList.add('open');
       } else if (delta > 0) {
-        // Vibración y sonidito al sumar punto
         vibrate(40);
         playSound('point');
       } else {
-        // Vibración y sonido suave al restar
         vibrate(20);
         playSound('minus');
       }
@@ -683,6 +1051,19 @@
       vibrate(25);
       saveState();
       render();
+    }
+
+    function openHelpModal() {
+      vibrate(20);
+      document.getElementById('modal-help').classList.add('open');
+    }
+
+    function switchHelpTab(tabName, btnEl) {
+      vibrate(15);
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById(`tab-${tabName}`).classList.add('active');
     }
 
     function openNameModal(team) {
