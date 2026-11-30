@@ -306,12 +306,46 @@
     }
 
     /* Bottom Action Buttons */
+    .team-actions-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-falta {
+      width: 100%;
+      background-color: var(--bg-panel);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-falta:active {
+      transform: scale(0.96);
+    }
+
+    .btn-falta:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .team-actions {
       display: grid;
       grid-template-columns: 1fr 2fr;
       gap: 8px;
-      padding-top: 8px;
-      flex-shrink: 0;
     }
 
     .btn-score {
@@ -334,14 +368,14 @@
       color: var(--text-muted);
       border: 1px solid var(--border);
       font-size: 1.4rem;
-      height: 54px;
+      height: 52px;
     }
 
     .btn-plus {
       background-color: var(--accent);
       color: var(--accent-text);
       font-size: 1.7rem;
-      height: 54px;
+      height: 52px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -382,6 +416,19 @@
       color: var(--text-muted);
       font-size: 0.95rem;
       margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .falta-highlight {
+      display: inline-block;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 1.5rem;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
     }
 
     .modal-input {
@@ -673,14 +720,18 @@
 
     @media (max-height: 680px) {
       .match-box {
-        width: 52px;
-        height: 52px;
+        width: 50px;
+        height: 50px;
       }
       .boxes-grid {
         gap: 4px;
       }
       .btn-minus, .btn-plus {
-        height: 46px;
+        height: 44px;
+      }
+      .btn-falta {
+        padding: 5px 4px;
+        font-size: 0.72rem;
       }
     }
   </style>
@@ -712,9 +763,12 @@
         <span class="score-badge" id="score-us">0</span>
       </div>
       <div class="matches-area" id="board-us"></div>
-      <div class="team-actions">
-        <button class="btn-score btn-minus" onclick="changeScore('us', -1)">-1</button>
-        <button class="btn-score btn-plus" onclick="changeScore('us', 1)">+1</button>
+      <div class="team-actions-wrapper">
+        <button class="btn-falta" id="btn-falta-us" onclick="openFaltaModal('us')">⚡ FALTA (+30)</button>
+        <div class="team-actions">
+          <button class="btn-score btn-minus" onclick="changeScore('us', -1)">-1</button>
+          <button class="btn-score btn-plus" onclick="changeScore('us', 1)">+1</button>
+        </div>
       </div>
     </section>
 
@@ -727,12 +781,28 @@
         <span class="score-badge" id="score-them">0</span>
       </div>
       <div class="matches-area" id="board-them"></div>
-      <div class="team-actions">
-        <button class="btn-score btn-minus" onclick="changeScore('them', -1)">-1</button>
-        <button class="btn-score btn-plus" onclick="changeScore('them', 1)">+1</button>
+      <div class="team-actions-wrapper">
+        <button class="btn-falta" id="btn-falta-them" onclick="openFaltaModal('them')">⚡ FALTA (+30)</button>
+        <div class="team-actions">
+          <button class="btn-score btn-minus" onclick="changeScore('them', -1)">-1</button>
+          <button class="btn-score btn-plus" onclick="changeScore('them', 1)">+1</button>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Modal Confirmar Falta Envido -->
+  <div class="modal-backdrop" id="modal-falta">
+    <div class="modal-card">
+      <div class="modal-title" id="falta-title">⚡ Falta Envido para NOSOTROS</div>
+      <div class="falta-highlight" id="falta-points-badge">+30 pts</div>
+      <p class="modal-text" id="falta-reason">Ambos están en malas: el que gana la falta gana el partido.</p>
+      <div class="modal-buttons">
+        <button class="m-btn m-btn-cancel" onclick="closeModals()">Cancelar</button>
+        <button class="m-btn m-btn-confirm" id="btn-confirm-falta" onclick="confirmFaltaEnvido()">Sumar puntos</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Elegir Tema / Fondo -->
   <div class="modal-backdrop" id="modal-theme">
@@ -1008,6 +1078,7 @@
     };
 
     let editingTeam = null;
+    let pendingFaltaTeam = null;
     let audioCtx = null;
 
     function loadState() {
@@ -1202,6 +1273,79 @@
       }
     }
 
+    function getFaltaEnvidoInfo() {
+      const maxScore = Math.max(state.us, state.them);
+      const leaderName = state.us === state.them
+        ? 'ambos equipos (empatados)'
+        : (state.us > state.them ? state.nameUs : state.nameThem);
+
+      if (state.maxPoints === 15) {
+        const pts = Math.max(0, 15 - maxScore);
+        return {
+          points: pts,
+          reason: `Partida a 15: le faltan ${pts} ${pts === 1 ? 'punto' : 'puntos'} a ${leaderName} para llegar a 15.`
+        };
+      }
+
+      // Partida a 30: Si ambos están en malas (< 15), gana el partido entero (30 pts)
+      if (state.us < 15 && state.them < 15) {
+        return {
+          points: 30,
+          reason: `Ambos están en Malas (< 15 pts): el que gana la Falta Envido gana el partido completo.`
+        };
+      }
+
+      // Al menos uno está en buenas (>= 15): le faltan los puntos del que va ganando para llegar a 30
+      const pts = Math.max(0, 30 - maxScore);
+      return {
+        points: pts,
+        reason: `Están en Buenas: le faltan ${pts} ${pts === 1 ? 'punto' : 'puntos'} a ${leaderName} para llegar a 30.`
+      };
+    }
+
+    function updateFaltaButtons() {
+      const info = getFaltaEnvidoInfo();
+      const finished = state.us >= state.maxPoints || state.them >= state.maxPoints;
+
+      ['us', 'them'].forEach(team => {
+        const btn = document.getElementById(`btn-falta-${team}`);
+        if (!btn) return;
+        btn.disabled = finished || info.points === 0;
+        btn.textContent = info.points === 30
+          ? `⚡ FALTA (PARTIDO)`
+          : `⚡ FALTA (+${info.points})`;
+      });
+    }
+
+    function openFaltaModal(team) {
+      const info = getFaltaEnvidoInfo();
+      if (info.points === 0) return;
+
+      vibrate(25);
+      pendingFaltaTeam = team;
+      const teamName = team === 'us' ? state.nameUs : state.nameThem;
+
+      document.getElementById('falta-title').textContent = `⚡ Falta Envido para ${teamName}`;
+      document.getElementById('falta-points-badge').textContent = info.points === 30
+        ? `Partido (+30 pts)`
+        : `+${info.points} ${info.points === 1 ? 'punto' : 'puntos'}`;
+      document.getElementById('falta-reason').textContent = info.reason;
+      document.getElementById('btn-confirm-falta').textContent = info.points === 30
+        ? `Ganar partido`
+        : `Sumar +${info.points}`;
+
+      document.getElementById('modal-falta').classList.add('open');
+    }
+
+    function confirmFaltaEnvido() {
+      if (!pendingFaltaTeam) return;
+      const team = pendingFaltaTeam;
+      const info = getFaltaEnvidoInfo();
+      pendingFaltaTeam = null;
+      closeModals();
+      changeScore(team, info.points);
+    }
+
     function render() {
       document.getElementById('name-us').textContent = state.nameUs;
       document.getElementById('name-them').textContent = state.nameThem;
@@ -1213,6 +1357,7 @@
 
       renderTeamBoard('us');
       renderTeamBoard('them');
+      updateFaltaButtons();
     }
 
     function changeScore(team, delta) {
