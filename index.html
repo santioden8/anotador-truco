@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Anotador de Truco</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #162032;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --danger: #ef4444;
+      --success: #10b981;
+      --wood: #eab308;
+      --wood-dark: #b45309;
+      --match-head: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .controls-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-switch {
+      display: flex;
+      background-color: var(--bg-dark);
+      border-radius: 8px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .reset-btn {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Board Area */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      position: relative;
+    }
+
+    main::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background-color: var(--border);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .team-col {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 10px 8px;
+      overflow: hidden;
+    }
+
+    .team-header {
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .team-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .team-name:active {
+      background-color: var(--bg-panel);
+    }
+
+    .score-badge {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    /* Matches Container */
+    .matches-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 6px 0;
+      overflow-y: auto;
+    }
+
+    .section-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: var(--bg-panel);
+      padding: 2px 10px;
+      border-radius: 10px;
+    }
+
+    .section-label.buenas {
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .section-divider {
+      width: 80%;
+      height: 1px;
+      background: repeating-linear-gradient(
+        to right,
+        var(--border) 0,
+        var(--border) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+      margin: 2px 0;
+    }
+
+    .boxes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .match-box {
+      width: 64px;
+      height: 64px;
+    }
+
+    /* Bottom Action Buttons */
+    .team-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-score {
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+
+    .btn-score:active {
+      transform: scale(0.94);
+    }
+
+    .btn-minus {
+      background-color: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 1.4rem;
+      height: 54px;
+    }
+
+    .btn-plus {
+      background-color: var(--accent);
+      color: #0f172a;
+      font-size: 1.7rem;
+      height: 54px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .modal-input {
+      width: 100%;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 18px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-buttons.single {
+      grid-template-columns: 1fr;
+    }
+
+    .m-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .m-btn-cancel {
+      background-color: var(--bg-dark);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .m-btn-confirm {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .m-btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    @media (max-height: 680px) {
+      .match-box {
+        width: 52px;
+        height: 52px;
+      }
+      .boxes-grid {
+        gap: 4px;
+      }
+      .btn-minus, .btn-plus {
+        height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🔥 TRUCO</span>
+    </div>
+    <div class="controls-top">
+      <div class="mode-switch">
+        <button class="mode-btn" id="btn-mode-15" onclick="setMaxPoints(15)">A 15</button>
+        <button class="mode-btn active" id="btn-mode-30" onclick="setMaxPoints(30)">A 30</button>
+      </div>
+      <button class="reset-btn" onclick="openResetModal()">Reiniciar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Nosotros -->
+    <section class="team-col">
+      <div class="team-header">
+        <div class="team-name" onclick="openNameModal('us')">
+          <span id="name-us">NOSOTROS</span> ✎
+        </div>
+        <span class="score-badge" id="score-us">0</span>
+      </div>
+      <div class="matches-area" id="board-us"></div>
+      <div class="team-actions">
+        <button class="btn-score btn-minus" onclick="changeScore('us', -1)">-1</button>
+        <button class="btn-score btn-plus" onclick="changeScore('us', 1)">+1</button>
+      </div>
+    </section>
+
+    <!-- Ellos -->
+    <section class="team-col">
+      <div class="team-header">
+        <div class="team-name" onclick="openNameModal('them')">
+          <span id="name-them">ELLOS</span> ✎
+        </div>
+        <span class="score-badge" id="score-them">0</span>
+      </div>
+      <div class="matches-area" id="board-them"></div>
+      <div class="team-actions">
+        <button class="btn-score btn-minus" onclick="changeScore('them', -1)">-1</button>
+        <button class="btn-score btn-plus" onclick="changeScore('them', 1)">+1</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Editar Nombre -->
+  <div class="modal-backdrop" id="modal-name">
+    <div class="modal-card">
+      <div class="modal-title">Nombre del equipo</div>
+      <p class="modal-text">Ingresá el nombre para este equipo</p>
+      <input type="text" class="modal-input" id="input-team-name" maxlength="14" placeholder="Ej: Los de siempre">
+      <div class="modal-buttons">
+        <button class="m-btn m-btn-cancel" onclick="closeModals()">Cancelar</button>
+        <button class="m-btn m-btn-confirm" onclick="saveTeamName()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Reinicio -->
+  <div class="modal-backdrop" id="modal-reset">
+    <div class="modal-card">
+      <div class="modal-title">¿Reiniciar partido?</div>
+      <p class="modal-text">Ambos marcadores volverán a cero.</p>
+      <div class="modal-buttons">
+        <button class="m-btn m-btn-cancel" onclick="closeModals()">Cancelar</button>
+        <button class="m-btn m-btn-danger" onclick="confirmReset()">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Victoria -->
+  <div class="modal-backdrop" id="modal-win">
+    <div class="modal-card">
+      <div style="font-size: 3rem; margin-bottom: 8px;">🏆</div>
+      <div class="modal-title" id="win-title">¡Ganaron Nosotros!</div>
+      <p class="modal-text" id="win-subtitle">Partida finalizada a 30 puntos.</p>
+      <div class="modal-buttons single">
+        <button class="m-btn m-btn-confirm" onclick="confirmReset()">Nueva Partida</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'truco_app_state_v1';
+
+    let state = {
+      us: 0,
+      them: 0,
+      nameUs: 'NOSOTROS',
+      nameThem: 'ELLOS',
+      maxPoints: 30
+    };
+
+    let editingTeam = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function vibrate(ms = 25) {
+      if (navigator.vibrate) {
+        navigator.vibrate(ms);
+      }
+    }
+
+    function createMatchBoxSVG(count) {
+      // count va de 0 a 5
+      // 1: izquierda (abajo hacia arriba)
+      // 2: arriba (izquierda a derecha)
+      // 3: derecha (arriba hacia abajo)
+      // 4: abajo (derecha a izquierda)
+      // 5: diagonal (arriba-izquierda a abajo-derecha)
+      const sticks = [
+        { active: count >= 1, x1: 16, y1: 84, x2: 16, y2: 16, hx: 16, hy: 16 },
+        { active: count >= 2, x1: 16, y1: 16, x2: 84, y2: 16, hx: 84, hy: 16 },
+        { active: count >= 3, x1: 84, y1: 16, x2: 84, y2: 84, hx: 84, hy: 84 },
+        { active: count >= 4, x1: 84, y1: 84, x2: 16, y2: 84, hx: 16, hy: 84 },
+        { active: count >= 5, x1: 22, y1: 22, x2: 78, y2: 78, hx: 78, hy: 78 }
+      ];
+
+      let svgContent = `
+        <rect x="14" y="14" width="72" height="72" rx="4" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+      `;
+
+      sticks.forEach(s => {
+        if (s.active) {
+          svgContent += `
+            <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#eab308" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="${s.hx}" cy="${s.hy}" r="5.2" fill="#dc2626"/>
+            <circle cx="${s.hx - 1.2}" cy="${s.hy - 1.2}" r="1.5" fill="#fca5a5" opacity="0.8"/>
+          `;
+        }
+      });
+
+      return `<svg class="match-box" viewBox="0 0 100 100">${svgContent}</svg>`;
+    }
+
+    function renderSectionBoxes(pointsInSection) {
+      let html = '<div class="boxes-grid">';
+      for (let i = 0; i < 3; i++) {
+        const boxCount = Math.max(0, Math.min(5, pointsInSection - i * 5));
+        html += createMatchBoxSVG(boxCount);
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderTeamBoard(team) {
+      const score = state[team];
+      const container = document.getElementById(`board-${team}`);
+
+      if (state.maxPoints === 15) {
+        container.innerHTML = `
+          <div class="section-block">
+            <span class="section-label buenas">Buenas (a 15)</span>
+            ${renderSectionBoxes(score)}
+          </div>
+        `;
+      } else {
+        const malas = Math.min(15, score);
+        const buenas = Math.max(0, score - 15);
+        container.innerHTML = `
+          <div class="section-block">
+            <span class="section-label">Malas</span>
+            ${renderSectionBoxes(malas)}
+          </div>
+          <div class="section-divider"></div>
+          <div class="section-block">
+            <span class="section-label buenas">Buenas</span>
+            ${renderSectionBoxes(buenas)}
+          </div>
+        `;
+      }
+    }
+
+    function render() {
+      document.getElementById('name-us').textContent = state.nameUs;
+      document.getElementById('name-them').textContent = state.nameThem;
+      document.getElementById('score-us').textContent = state.us;
+      document.getElementById('score-them').textContent = state.them;
+
+      document.getElementById('btn-mode-15').classList.toggle('active', state.maxPoints === 15);
+      document.getElementById('btn-mode-30').classList.toggle('active', state.maxPoints === 30);
+
+      renderTeamBoard('us');
+      renderTeamBoard('them');
+    }
+
+    function changeScore(team, delta) {
+      const next = Math.max(0, Math.min(state.maxPoints, state[team] + delta));
+      if (next === state[team]) return;
+
+      state[team] = next;
+      vibrate(delta > 0 ? 30 : 15);
+      saveState();
+      render();
+
+      if (state[team] === state.maxPoints) {
+        vibrate([80, 50, 120]);
+        const winnerName = team === 'us' ? state.nameUs : state.nameThem;
+        document.getElementById('win-title').textContent = `¡Ganó ${winnerName}!`;
+        document.getElementById('win-subtitle').textContent = `Llegaron a los ${state.maxPoints} puntos (${state.us} - ${state.them}).`;
+        document.getElementById('modal-win').classList.add('open');
+      }
+    }
+
+    function setMaxPoints(max) {
+      if (state.maxPoints === max) return;
+      state.maxPoints = max;
+      if (state.us > max) state.us = max;
+      if (state.them > max) state.them = max;
+      vibrate(20);
+      saveState();
+      render();
+    }
+
+    function openNameModal(team) {
+      editingTeam = team;
+      const input = document.getElementById('input-team-name');
+      input.value = team === 'us' ? state.nameUs : state.nameThem;
+      document.getElementById('modal-name').classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function saveTeamName() {
+      const val = document.getElementById('input-team-name').value.trim().toUpperCase();
+      if (val) {
+        if (editingTeam === 'us') state.nameUs = val;
+        if (editingTeam === 'them') state.nameThem = val;
+        saveState();
+        render();
+      }
+      closeModals();
+    }
+
+    function openResetModal() {
+      document.getElementById('modal-reset').classList.add('open');
+    }
+
+    function confirmReset() {
+      state.us = 0;
+      state.them = 0;
+      vibrate(40);
+      saveState();
+      render();
+      closeModals();
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    document.getElementById('input-team-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveTeamName();
+    });
+
+    loadState();
+    render();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js');
+    }
+  </script>
+</body>
+</html>
