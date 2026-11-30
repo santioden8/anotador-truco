@@ -474,6 +474,7 @@
     };
 
     let editingTeam = null;
+    let audioCtx = null;
 
     function loadState() {
       try {
@@ -490,19 +491,87 @@
       } catch (e) {}
     }
 
-    function vibrate(ms = 25) {
-      if (navigator.vibrate) {
-        navigator.vibrate(ms);
-      }
+    function vibrate(pattern = 35) {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'point') {
+          // Sonidito seco tipo fósforo apoyado en la mesa + campanita sutil
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'minus') {
+          // Sonido grave suave al restar
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(250, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.1);
+
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'win') {
+          // Canción de victoria (fanfarria: Do - Mi - Sol - Do agudo - Sol - Do agudo largo)
+          const melody = [
+            { freq: 523.25, time: 0.00, dur: 0.14 }, // Do5
+            { freq: 659.25, time: 0.14, dur: 0.14 }, // Mi5
+            { freq: 783.99, time: 0.28, dur: 0.14 }, // Sol5
+            { freq: 1046.50, time: 0.42, dur: 0.28 }, // Do6
+            { freq: 783.99, time: 0.72, dur: 0.16 }, // Sol5
+            { freq: 1046.50, time: 0.90, dur: 0.55 }  // Do6 final
+          ];
+
+          melody.forEach(note => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const start = now + note.time;
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note.freq, start);
+
+            gain.gain.setValueAtTime(0.32, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + note.dur);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + note.dur);
+          });
+        }
+      } catch (e) {}
     }
 
     function createMatchBoxSVG(count) {
-      // count va de 0 a 5
-      // 1: izquierda (abajo hacia arriba)
-      // 2: arriba (izquierda a derecha)
-      // 3: derecha (arriba hacia abajo)
-      // 4: abajo (derecha a izquierda)
-      // 5: diagonal (arriba-izquierda a abajo-derecha)
       const sticks = [
         { active: count >= 1, x1: 16, y1: 84, x2: 16, y2: 16, hx: 16, hy: 16 },
         { active: count >= 2, x1: 16, y1: 16, x2: 84, y2: 16, hx: 84, hy: 16 },
@@ -584,16 +653,25 @@
       if (next === state[team]) return;
 
       state[team] = next;
-      vibrate(delta > 0 ? 30 : 15);
       saveState();
       render();
 
       if (state[team] === state.maxPoints) {
-        vibrate([80, 50, 120]);
+        // Vibración y canción de victoria
+        vibrate([120, 60, 120, 60, 300]);
+        playSound('win');
         const winnerName = team === 'us' ? state.nameUs : state.nameThem;
         document.getElementById('win-title').textContent = `¡Ganó ${winnerName}!`;
         document.getElementById('win-subtitle').textContent = `Llegaron a los ${state.maxPoints} puntos (${state.us} - ${state.them}).`;
         document.getElementById('modal-win').classList.add('open');
+      } else if (delta > 0) {
+        // Vibración y sonidito al sumar punto
+        vibrate(40);
+        playSound('point');
+      } else {
+        // Vibración y sonido suave al restar
+        vibrate(20);
+        playSound('minus');
       }
     }
 
@@ -602,7 +680,7 @@
       state.maxPoints = max;
       if (state.us > max) state.us = max;
       if (state.them > max) state.them = max;
-      vibrate(20);
+      vibrate(25);
       saveState();
       render();
     }
