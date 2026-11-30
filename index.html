@@ -5,25 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Anotador de Truco</title>
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b3b24" id="meta-theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
-    :root {
-      --bg-dark: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-card: #162032;
-      --border: #334155;
+    /* Tema 1 (Por defecto): Paño Verde de Mesa */
+    :root, [data-theme="pano"] {
+      --bg-dark: #0b3b24;
+      --bg-gradient: radial-gradient(circle at center, #115333 0%, #082b1a 100%);
+      --bg-panel: #072617;
+      --bg-card: #0d4429;
+      --border: #1b6641;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
+      --text-muted: #a7f3d0;
+      --accent: #fbbf24;
+      --accent-text: #072617;
       --danger: #ef4444;
-      --success: #10b981;
+      --success: #34d399;
       --info: #38bdf8;
-      --wood: #eab308;
-      --wood-dark: #b45309;
+      --match-stick: #fde047;
+      --match-head: #ef4444;
+      --match-guide: #267d52;
+    }
+
+    /* Tema 2: Madera de Quincho / Bar */
+    [data-theme="madera"] {
+      --bg-dark: #24150e;
+      --bg-gradient: repeating-linear-gradient(
+        90deg,
+        #261710 0px,
+        #261710 28px,
+        #21130d 28px,
+        #21130d 56px
+      );
+      --bg-panel: #180e09;
+      --bg-card: #2e1b12;
+      --border: #4a2c1d;
+      --text-main: #fef3c7;
+      --text-muted: #d6b899;
+      --accent: #f59e0b;
+      --accent-text: #180e09;
+      --danger: #ef4444;
+      --success: #4ade80;
+      --info: #38bdf8;
+      --match-stick: #fbbf24;
       --match-head: #dc2626;
+      --match-guide: #5c3826;
+    }
+
+    /* Tema 3: Papel / Cartón Clásico (Claro) */
+    [data-theme="papel"] {
+      --bg-dark: #f4ebd9;
+      --bg-gradient: linear-gradient(180deg, #f7efe0 0%, #eadcc3 100%);
+      --bg-panel: #e3d2b4;
+      --bg-card: #f9f3e8;
+      --border: #c4ae88;
+      --text-main: #291d12;
+      --text-muted: #6b533b;
+      --accent: #b45309;
+      --accent-text: #ffffff;
+      --danger: #dc2626;
+      --success: #15803d;
+      --info: #0369a1;
+      --match-stick: #78350f;
+      --match-head: #dc2626;
+      --match-guide: #bfa77f;
     }
 
     * {
@@ -37,38 +83,40 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-dark);
+      background-image: var(--bg-gradient);
       color: var(--text-main);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background-color 0.25s, color 0.25s;
     }
 
     /* Header */
     header {
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 10px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
-      gap: 6px;
+      gap: 4px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.5px;
+      font-size: 0.95rem;
+      letter-spacing: 0.4px;
       color: var(--accent);
     }
 
     .controls-top {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
@@ -84,9 +132,9 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
@@ -94,16 +142,27 @@
 
     .mode-btn.active {
       background-color: var(--accent);
-      color: #0f172a;
+      color: var(--accent-text);
+    }
+
+    .icon-btn {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .help-btn {
       background-color: rgba(56, 189, 248, 0.15);
       color: var(--info);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -111,15 +170,15 @@
     .reset-btn {
       background-color: rgba(239, 68, 68, 0.15);
       color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 6px 9px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 8px;
       border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .help-btn:active, .reset-btn:active {
+    .icon-btn:active, .help-btn:active, .reset-btn:active {
       transform: scale(0.95);
     }
 
@@ -211,13 +270,14 @@
       font-weight: 700;
       color: var(--text-muted);
       background-color: var(--bg-panel);
+      border: 1px solid var(--border);
       padding: 2px 10px;
       border-radius: 10px;
     }
 
     .section-label.buenas {
       color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-color: var(--success);
     }
 
     .section-divider {
@@ -279,17 +339,17 @@
 
     .btn-plus {
       background-color: var(--accent);
-      color: #0f172a;
+      color: var(--accent-text);
       font-size: 1.7rem;
       height: 54px;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.8);
+      background-color: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -321,7 +381,7 @@
     .modal-text {
       color: var(--text-muted);
       font-size: 0.95rem;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .modal-input {
@@ -369,12 +429,67 @@
 
     .m-btn-confirm {
       background-color: var(--accent);
-      color: #0f172a;
+      color: var(--accent-text);
     }
 
     .m-btn-danger {
       background-color: var(--danger);
       color: white;
+    }
+
+    /* Theme Selector Options */
+    .theme-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s;
+    }
+
+    .theme-option:active {
+      transform: scale(0.98);
+    }
+
+    .theme-option.active {
+      border-color: var(--accent);
+    }
+
+    .theme-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+
+    .theme-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    .theme-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     /* Help Modal Specifics */
@@ -440,7 +555,7 @@
 
     .tab-btn.active {
       background-color: var(--accent);
-      color: #0f172a;
+      color: var(--accent-text);
     }
 
     .help-body {
@@ -476,7 +591,7 @@
     }
 
     .rule-box p {
-      color: #e2e8f0;
+      color: var(--text-main);
       margin-bottom: 6px;
     }
 
@@ -522,8 +637,8 @@
 
     .rule-table td {
       padding: 7px 4px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-      color: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
     }
 
     .rule-table tr:last-child td {
@@ -549,7 +664,7 @@
 
     .rank-num {
       background-color: var(--accent);
-      color: #0f172a;
+      color: var(--accent-text);
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 5px;
@@ -581,6 +696,7 @@
         <button class="mode-btn" id="btn-mode-15" onclick="setMaxPoints(15)">A 15</button>
         <button class="mode-btn active" id="btn-mode-30" onclick="setMaxPoints(30)">A 30</button>
       </div>
+      <button class="icon-btn" onclick="openThemeModal()" title="Cambiar fondo">🎨</button>
       <button class="help-btn" onclick="openHelpModal()">? Reglas</button>
       <button class="reset-btn" onclick="openResetModal()">Reiniciar</button>
     </div>
@@ -617,6 +733,51 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal Elegir Tema / Fondo -->
+  <div class="modal-backdrop" id="modal-theme">
+    <div class="modal-card">
+      <div class="modal-title">🎨 Estilo de Mesa</div>
+      <p class="modal-text">Elegí el fondo para tu partida</p>
+      <div class="theme-options">
+        <button class="theme-option" id="opt-pano" onclick="setTheme('pano')">
+          <div class="theme-info">
+            <span class="theme-swatch" style="background: radial-gradient(#115333, #072617);"></span>
+            <div>
+              <span class="theme-name">Paño Verde</span>
+              <span class="theme-desc">Mesa clásica de bar y club</span>
+            </div>
+          </div>
+          <span id="check-pano">✓</span>
+        </button>
+
+        <button class="theme-option" id="opt-madera" onclick="setTheme('madera')">
+          <div class="theme-info">
+            <span class="theme-swatch" style="background: linear-gradient(90deg, #3b2316, #1f120b);"></span>
+            <div>
+              <span class="theme-name">Madera de Quincho</span>
+              <span class="theme-desc">Tablón oscuro de asado</span>
+            </div>
+          </div>
+          <span id="check-madera"></span>
+        </button>
+
+        <button class="theme-option" id="opt-papel" onclick="setTheme('papel')">
+          <div class="theme-info">
+            <span class="theme-swatch" style="background: #f4ebd9; border-color: #b45309;"></span>
+            <div>
+              <span class="theme-name">Papel Clásico</span>
+              <span class="theme-desc">Anotador claro tipo cuaderno</span>
+            </div>
+          </div>
+          <span id="check-papel"></span>
+        </button>
+      </div>
+      <div class="modal-buttons single">
+        <button class="m-btn m-btn-confirm" onclick="closeModals()">Listo</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Reglas y Ayuda -->
   <div class="modal-backdrop" id="modal-help">
@@ -831,12 +992,19 @@
   <script>
     const STORAGE_KEY = 'truco_app_state_v1';
 
+    const THEME_META_COLORS = {
+      pano: '#072617',
+      madera: '#180e09',
+      papel: '#e3d2b4'
+    };
+
     let state = {
       us: 0,
       them: 0,
       nameUs: 'NOSOTROS',
       nameThem: 'ELLOS',
-      maxPoints: 30
+      maxPoints: 30,
+      theme: 'pano'
     };
 
     let editingTeam = null;
@@ -855,6 +1023,34 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function applyTheme(themeName) {
+      const valid = ['pano', 'madera', 'papel'].includes(themeName) ? themeName : 'pano';
+      state.theme = valid;
+      document.documentElement.setAttribute('data-theme', valid);
+
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', THEME_META_COLORS[valid]);
+
+      ['pano', 'madera', 'papel'].forEach(t => {
+        const opt = document.getElementById(`opt-${t}`);
+        const chk = document.getElementById(`check-${t}`);
+        if (opt) opt.classList.toggle('active', t === valid);
+        if (chk) chk.textContent = t === valid ? '✓' : '';
+      });
+    }
+
+    function setTheme(themeName) {
+      vibrate(25);
+      applyTheme(themeName);
+      saveState();
+    }
+
+    function openThemeModal() {
+      vibrate(20);
+      applyTheme(state.theme);
+      document.getElementById('modal-theme').classList.add('open');
     }
 
     function vibrate(pattern = 35) {
@@ -952,14 +1148,14 @@
       ];
 
       let svgContent = `
-        <rect x="14" y="14" width="72" height="72" rx="4" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+        <rect x="14" y="14" width="72" height="72" rx="4" fill="none" stroke="var(--match-guide)" stroke-width="2" stroke-dasharray="4 4" opacity="0.5"/>
       `;
 
       sticks.forEach(s => {
         if (s.active) {
           svgContent += `
-            <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#eab308" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="${s.hx}" cy="${s.hy}" r="5.2" fill="#dc2626"/>
+            <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="var(--match-stick)" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="${s.hx}" cy="${s.hy}" r="5.2" fill="var(--match-head)"/>
             <circle cx="${s.hx - 1.2}" cy="${s.hy - 1.2}" r="1.5" fill="#fca5a5" opacity="0.8"/>
           `;
         }
@@ -1107,6 +1303,7 @@
     });
 
     loadState();
+    applyTheme(state.theme);
     render();
 
     if ('serviceWorker' in navigator) {
